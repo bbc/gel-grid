@@ -1,0 +1,18 @@
+name: Auto approve and merge
+on: pull_request
+permissions:
+  pull-requests: write
+  contents: write
+
+jobs:
+  auto-approve:
+    runs-on: ubuntu-latest
+    if: github.actor == 'dependabot[bot]' && github.repository == 'bbc/gel-grid'
+    steps:
+      - name: Auto approve and enable auto-merge
+        run: |
+          gh pr review --approve --body "Auto approved automated PR" "$PR_URL"
+          gh pr merge --auto --squash "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
